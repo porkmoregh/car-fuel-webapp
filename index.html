@@ -1,0 +1,2997 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="油耗保養" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#2A99C9" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>車輛油耗與保養資訊主頁</title>
+  <style>
+    :root {
+      --bg: #F6FAFD;
+      --surface: #FFFFFF;
+      --surface-soft: #EDF7FC;
+      --text: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --brand: #2A99C9;
+      --brand-hover: #2185B0;
+      --brand-soft: rgba(42, 153, 201, 0.1);
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.16);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Container */
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 14px calc(92px + var(--safe-bottom));
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 24px 24px 48px;
+      }
+    }
+
+    /* Header */
+    .header-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .header-bar {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+    }
+
+    .header-top-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .header-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      margin-bottom: 4px;
+    }
+
+    h1.page-title {
+      margin: 0;
+      font-size: clamp(19px, 5.3vw, 23px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    @media (min-width: 768px) {
+      h1.page-title {
+        font-size: 32px;
+      }
+    }
+
+    .status-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10B981;
+    }
+
+    .sync-dot.demo {
+      background: #F59E0B;
+    }
+
+    .install-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(42, 153, 201, 0.3);
+    }
+
+    .install-pill:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Desktop Header Controls */
+    .desktop-controls {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.045);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+    }
+
+    .seg-btn.active {
+      background: var(--brand);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(42, 153, 201, 0.28);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(42, 153, 201, 0.25);
+      transition: background 0.15s, transform 0.12s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 12px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .filter-pill:hover {
+      border-color: rgba(15, 23, 42, 0.22);
+    }
+
+    .filter-pill.active-all {
+      background: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Vehicle KPI Cards Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-xs);
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-card {
+        padding: 16px 18px;
+      }
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-card.dimmed {
+      opacity: 0.44;
+    }
+
+    .kpi-card.selected {
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .count-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .kpi-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--subtle);
+      margin-bottom: 2px;
+    }
+
+    .kpi-val {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 420px) {
+      .kpi-val {
+        font-size: 18px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .kpi-val {
+        font-size: 21px;
+      }
+    }
+
+    .kpi-unit {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--subtle);
+      margin-left: 2px;
+    }
+
+    .kpi-footer {
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .kpi-footer strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Surface Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .card.chart-card {
+      overflow: visible;
+    }
+
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 15px 16px 12px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+    }
+
+    @media (min-width: 768px) {
+      .card-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px 14px;
+      }
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--subtle);
+      margin-top: 2px;
+    }
+
+    /* Chart Section */
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .metric-tabs {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.045);
+      gap: 2px;
+    }
+
+    .metric-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .metric-tab.active {
+      background: #FFFFFF;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      padding: 10px 12px 14px;
+      touch-action: pan-y;
+    }
+
+    @media (min-width: 768px) {
+      .chart-wrap {
+        padding: 14px 20px 18px;
+      }
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      z-index: 20;
+      min-width: 175px;
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-md);
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mobile-point-strip {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #F8FCFF;
+      border: 1px solid rgba(42, 153, 201, 0.22);
+      font-size: 12px;
+    }
+
+    .mobile-point-strip.visible {
+      display: block;
+    }
+
+    .mps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+      margin-top: 6px;
+    }
+
+    @media (min-width: 768px) {
+      .mobile-point-strip {
+        display: none !important;
+      }
+    }
+
+    .tt-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 2px 0;
+      color: var(--muted);
+    }
+
+    .tt-row strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Vehicle Badge */
+    .v-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .octane-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    /* Mobile Card Lists */
+    .mobile-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 768px) {
+      .mobile-list {
+        display: none;
+      }
+    }
+
+    .m-row-card {
+      padding: 13px 15px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .m-row-card:last-child {
+      border-bottom: none;
+    }
+
+    .m-row-card.sub-item {
+      background: rgba(246, 250, 253, 0.7);
+      padding-left: 24px;
+    }
+
+    .m-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .m-card-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .m-date {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .m-hero-val {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .m-hero-unit {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--subtle);
+      margin-left: 2px;
+    }
+
+    .m-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background: #F8FBFD;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .m-stat-lbl {
+      font-size: 10px;
+      color: var(--subtle);
+    }
+
+    .m-stat-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .m-stat-sub {
+      font-size: 10.5px;
+      color: var(--subtle);
+    }
+
+    .m-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .m-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .action-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .row-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .row-action-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .row-action-btn.del:hover {
+      background: var(--danger-soft);
+      border-color: rgba(220, 38, 38, 0.2);
+      color: var(--danger);
+    }
+
+    /* Desktop Data Table */
+    .desktop-table-wrap {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-table-wrap {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+
+    table.ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.ledger-table th {
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--subtle);
+      background: #FAFDFE;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.ledger-table th.num,
+    table.ledger-table td.num {
+      text-align: right;
+    }
+
+    table.ledger-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    table.ledger-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.ledger-table tbody tr:hover {
+      background: #F8FCFF;
+    }
+
+    table.ledger-table tbody tr.sub-row td {
+      background: rgba(246, 250, 253, 0.55);
+    }
+
+    .table-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0.45;
+      transition: opacity 0.14s;
+    }
+
+    table.ledger-table tbody tr:hover .table-actions {
+      opacity: 1;
+    }
+
+    .tbl-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .tbl-icon-btn:hover {
+      background: var(--surface-soft);
+      color: var(--brand);
+    }
+
+    .tbl-icon-btn.del:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .card-footer-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      background: #FAFDFE;
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .link-btn:hover {
+      background: var(--brand-soft);
+    }
+
+    /* Search Input in full tabs */
+    .search-input {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #F8FBFD;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      width: 100%;
+      max-width: 240px;
+    }
+
+    .search-input:focus {
+      border-color: var(--brand);
+      background: #FFFFFF;
+    }
+
+    /* Mobile Bottom Tab Bar + FAB */
+    .mobile-fab {
+      position: fixed;
+      right: 16px;
+      bottom: calc(74px + var(--safe-bottom));
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(42, 153, 201, 0.42);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .mobile-fab:active {
+      transform: scale(0.95);
+    }
+
+    .mobile-bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 38;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+    }
+
+    @media (min-width: 768px) {
+      .mobile-fab,
+      .mobile-bottom-nav {
+        display: none;
+      }
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--brand);
+    }
+
+    /* Modal / Bottom Sheet Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 768px) {
+      .drawer-backdrop {
+        align-items: stretch;
+        justify-content: flex-end;
+      }
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-height: 92vh;
+      background: #FFFFFF;
+      border-radius: 22px 22px 0 0;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.22s ease;
+    }
+
+    @media (min-width: 768px) {
+      .drawer-panel {
+        width: 430px;
+        max-height: 100vh;
+        border-radius: 0;
+        animation: slideLeft 0.2s ease;
+      }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes slideLeft {
+      from { transform: translateX(32px); opacity: 0.6; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .drawer-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.16);
+      margin: 10px auto 2px;
+    }
+
+    @media (min-width: 768px) {
+      .drawer-handle { display: none; }
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .drawer-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-footer {
+      padding: 12px 20px calc(14px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      background: #FAFDFE;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      flex: 2;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(42, 153, 201, 0.12);
+    }
+
+    .field select:disabled {
+      background: #F1F5F9;
+      color: var(--muted);
+    }
+
+    .hint-banner {
+      background: var(--surface-soft);
+      border: 1px solid rgba(42, 153, 201, 0.18);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #1A759F;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .preview-calc {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(42, 153, 201, 0.25);
+    }
+
+    .preview-calc div span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .preview-calc div strong {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .quick-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #F8FBFD;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-chip.active,
+    .quick-chip:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: #1A759F;
+    }
+
+    /* Confirm Dialog */
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(15, 23, 42, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .confirm-backdrop.open {
+      display: flex;
+    }
+
+    .confirm-box {
+      width: 100%;
+      max-width: 360px;
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .confirm-box h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .confirm-box p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 16px;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 90;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--subtle);
+      font-size: 13.5px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header-bar">
+      <div class="header-top-row">
+        <div class="header-meta-row">
+          <div class="eyebrow" style="margin-bottom:0;">FLEET TELEMETRY &amp; MAINTENANCE</div>
+          <div class="status-actions">
+            <button class="install-pill hidden" id="installAppBtn" title="安裝到手機主畫面">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              安裝 App
+            </button>
+            <span class="sync-badge" id="syncBadge" style="cursor:pointer;" title="點擊查看連線設定">
+              <span class="sync-dot" id="syncDot"></span>
+              <span id="syncText">載入中</span>
+            </span>
+            <button class="icon-btn" id="settingsBtn" title="試算表連線設定" aria-label="試算表連線設定">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <button class="icon-btn" id="refreshBtn" title="重新整理資料" aria-label="重新整理資料">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            </button>
+          </div>
+        </div>
+        <h1 class="page-title">車輛油耗與保養資訊主頁</h1>
+      </div>
+
+      <!-- Desktop Controls -->
+      <div class="desktop-controls">
+        <div class="segmented" role="tablist">
+          <button class="seg-btn active" data-tab="overview">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            總覽趨勢
+          </button>
+          <button class="seg-btn" data-tab="fuel">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="15" y1="22" y2="22"/><line x1="4" x2="14" y1="9" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>
+            加油紀錄
+          </button>
+          <button class="seg-btn" data-tab="maintenance">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            保養紀錄
+          </button>
+        </div>
+        <button class="btn-primary" id="desktopAddBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span id="desktopAddLabel">新增加油</span>
+        </button>
+      </div>
+    </header>
+
+        <!-- First-time API Setup Banner -->
+    <div id="setupBanner" class="hint-banner hidden" style="margin-bottom:14px;cursor:pointer;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;">
+      <div><strong>尚未連線至 Google 試算表</strong><br><span style="font-size:11.5px;color:var(--muted);">點此貼上 Apps Script 網址與密碼，即可即時載入您的個人資料</span></div>
+      <span style="background:var(--brand);color:#fff;padding:6px 11px;border-radius:9px;font-weight:700;font-size:12px;white-space:nowrap;">立即設定</span>
+    </div>
+
+    <!-- Vehicle Filter Bar -->
+    <div class="filter-bar" id="filterBar"></div>
+
+    <!-- Vehicle KPI Summary Cards -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Hero Trend Chart Card -->
+    <section class="card chart-card" id="chartSection">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="chartTitle">油耗效率趨勢 (km/L)</h2>
+          <div class="card-subtitle">點擊上方車輛標籤可交叉篩選；點擊或滑過資料點查看詳情</div>
+        </div>
+        <div class="chart-controls">
+          <div class="metric-tabs" id="metricTabs">
+            <button class="metric-tab active" data-metric="kmL">km/L</button>
+            <button class="metric-tab" data-metric="ntPerKm">NT$/km</button>
+            <button class="metric-tab" data-metric="price">油價</button>
+          </div>
+          <div class="chart-legend" id="chartLegend"></div>
+        </div>
+      </div>
+      <div class="chart-wrap" id="chartWrap">
+        <div class="mobile-point-strip" id="mobilePointStrip"></div>
+        <svg class="chart-svg" id="trendSvg" viewBox="0 0 860 270" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="chart-tooltip" id="chartTooltip"></div>
+      </div>
+    </section>
+
+    <!-- Fuel Ledger Card -->
+    <section class="card" id="fuelSection">
+      <div class="card-header">
+        <div class="card-title-group">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A99C9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="15" y1="22" y2="22"/><line x1="4" x2="14" y1="9" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>
+          <h2 class="card-title">加油紀錄明細</h2>
+          <span class="count-pill tabular" id="fuelCountPill">0 筆</span>
+        </div>
+        <input class="search-input hidden" id="fuelSearch" type="search" placeholder="搜尋日期、油品或備註..." />
+      </div>
+      <div class="mobile-list" id="fuelMobileList"></div>
+      <div class="desktop-table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>車輛</th>
+              <th>日期</th>
+              <th class="num">總里程 (km)</th>
+              <th class="num">行駛里程</th>
+              <th class="num">油價 (NT$/L)</th>
+              <th class="num">加油量 (L)</th>
+              <th class="num">油耗 (km/L)</th>
+              <th class="num">金額</th>
+              <th class="num">NT$/km</th>
+              <th class="num">操作</th>
+            </tr>
+          </thead>
+          <tbody id="fuelTableBody"></tbody>
+        </table>
+      </div>
+      <div class="card-footer-link hidden" id="fuelFooterLink">
+        <button class="link-btn" id="viewAllFuelBtn">查看全部加油紀錄 →</button>
+      </div>
+    </section>
+
+    <!-- Maintenance Ledger Card -->
+    <section class="card" id="maintSection">
+      <div class="card-header">
+        <div class="card-title-group">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <h2 class="card-title">保養與維修紀錄</h2>
+          <span class="count-pill tabular" id="maintCountPill">0 筆</span>
+        </div>
+        <input class="search-input hidden" id="maintSearch" type="search" placeholder="搜尋項目、備註或日期..." />
+      </div>
+      <div class="mobile-list" id="maintMobileList"></div>
+      <div class="desktop-table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>車輛</th>
+              <th>日期</th>
+              <th class="num">里程 (km)</th>
+              <th>保養項目</th>
+              <th class="num">單項費用</th>
+              <th class="num">總計 / 備註</th>
+              <th class="num">操作</th>
+            </tr>
+          </thead>
+          <tbody id="maintTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Floating Action Button -->
+  <button class="mobile-fab" id="mobileAddBtn">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <span id="mobileAddLabel">新增加油</span>
+  </button>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="主導覽列">
+    <button class="nav-item active" data-tab="overview">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      <span>總覽趨勢</span>
+    </button>
+    <button class="nav-item" data-tab="fuel">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="15" y1="22" y2="22"/><line x1="4" x2="14" y1="9" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>
+      <span>加油紀錄</span>
+    </button>
+    <button class="nav-item" data-tab="maintenance">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      <span>保養紀錄</span>
+    </button>
+  </nav>
+
+  <!-- Fuel Add/Edit Drawer -->
+  <div class="drawer-backdrop" id="fuelDrawer">
+    <div class="drawer-panel">
+      <div class="drawer-handle"></div>
+      <div class="drawer-header">
+        <h3 class="drawer-title" id="fuelDrawerTitle">新增加油紀錄</h3>
+        <button class="icon-btn" id="closeFuelDrawer" aria-label="關閉">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="fuelForm" class="drawer-body">
+        <input type="hidden" id="fuelRowIndex" />
+        <div class="field-row">
+          <div class="field">
+            <label for="fuelVehicle">車輛</label>
+            <select id="fuelVehicle" required>
+              <option value="T-ROC">T-ROC</option>
+              <option value="HRV">HRV</option>
+              <option value="CRV5">CRV5</option>
+              <option value="CRV2">CRV2</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fuelDate">日期</label>
+            <input type="date" id="fuelDate" required />
+          </div>
+        </div>
+
+        <div class="hint-banner" id="fuelHintBanner">
+          <div id="fuelLastOdoText">上次里程：—</div>
+          <div class="preview-calc hidden" id="fuelPreviewCalc">
+            <div><span>本次行駛</span><strong class="tabular" id="prevDeltaD">—</strong></div>
+            <div><span>預估油耗</span><strong class="tabular" id="prevKmL">—</strong></div>
+            <div><span>每公里</span><strong class="tabular" id="prevNtKm">—</strong></div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fuelDistance">總里程 (km)</label>
+            <input type="number" id="fuelDistance" step="0.1" inputmode="decimal" placeholder="例：26850" required />
+          </div>
+          <div class="field">
+            <label for="fuelPrice">油價 (NT$/L)</label>
+            <input type="number" id="fuelPrice" step="0.1" inputmode="decimal" placeholder="例：32.7" required />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fuelLiters">加油量 (L)</label>
+            <input type="number" id="fuelLiters" step="0.01" inputmode="decimal" placeholder="例：36.09" required />
+          </div>
+          <div class="field">
+            <label for="fuelCost">金額 (NT$，可反推油量)</label>
+            <input type="number" id="fuelCost" step="1" inputmode="decimal" placeholder="自動計算" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fuelOctane">汽油辛烷值</label>
+          <select id="fuelOctane">
+            <option value="95">95 無鉛</option>
+            <option value="98">98 無鉛</option>
+            <option value="92">92 無鉛</option>
+          </select>
+        </div>
+      </form>
+      <div class="drawer-footer">
+        <button type="button" class="btn-secondary" id="cancelFuelBtn">取消</button>
+        <button type="submit" form="fuelForm" class="btn-submit" id="saveFuelBtn">儲存紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maintenance Add/Edit Drawer -->
+  <div class="drawer-backdrop" id="maintDrawer">
+    <div class="drawer-panel">
+      <div class="drawer-handle"></div>
+      <div class="drawer-header">
+        <h3 class="drawer-title" id="maintDrawerTitle">新增保養紀錄</h3>
+        <button class="icon-btn" id="closeMaintDrawer" aria-label="關閉">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="maintForm" class="drawer-body">
+        <input type="hidden" id="maintRowIndex" />
+        <input type="hidden" id="maintIsSub" />
+        <div class="field-row">
+          <div class="field">
+            <label for="maintVehicle">車輛</label>
+            <select id="maintVehicle" required>
+              <option value="T-ROC">T-ROC</option>
+              <option value="HRV">HRV</option>
+              <option value="CRV5">CRV5</option>
+              <option value="CRV2">CRV2</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="maintDate">日期</label>
+            <input type="date" id="maintDate" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="maintMileage">里程 (km)</label>
+          <input type="number" id="maintMileage" step="1" inputmode="numeric" placeholder="例：26500" />
+        </div>
+
+        <div class="field">
+          <label for="maintItem">保養項目</label>
+          <input type="text" id="maintItem" placeholder="例：機油更換 / 定保" required />
+          <div class="quick-chips" id="maintQuickChips">
+            <button type="button" class="quick-chip" data-val="定保">定保</button>
+            <button type="button" class="quick-chip" data-val="機油">機油</button>
+            <button type="button" class="quick-chip" data-val="煞車油">煞車油</button>
+            <button type="button" class="quick-chip" data-val="異味過濾器">濾網</button>
+            <button type="button" class="quick-chip" data-val="輪胎對調">輪胎</button>
+            <button type="button" class="quick-chip" data-val="電瓶更換">電瓶</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="maintFee">費用 (NT$)</label>
+          <input type="number" id="maintFee" step="1" inputmode="numeric" placeholder="例：4500" />
+        </div>
+
+        <div class="field">
+          <label for="maintNote">備註 / 總計說明</label>
+          <input type="text" id="maintNote" placeholder="選填（例：2年保固、胎紋深度）" />
+        </div>
+      </form>
+      <div class="drawer-footer">
+        <button type="button" class="btn-secondary" id="cancelMaintBtn">取消</button>
+        <button type="submit" form="maintForm" class="btn-submit" id="saveMaintBtn">儲存紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Dialog -->
+  <div class="confirm-backdrop" id="confirmDialog">
+    <div class="confirm-box">
+      <h3>確認刪除此筆紀錄？</h3>
+      <p id="confirmDesc">刪除後將同步從試算表移除此列資料。</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-secondary" id="confirmCancelBtn">取消</button>
+        <button type="button" class="btn-danger" id="confirmOkBtn">確認刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Connection Settings Drawer (for standalone PWA mode) -->
+  <div class="drawer-backdrop" id="settingsDrawer">
+    <div class="drawer-panel">
+      <div class="drawer-handle"></div>
+      <div class="drawer-header">
+        <h3 class="drawer-title">試算表 API 連線設定</h3>
+        <button class="icon-btn" id="closeSettingsDrawer" aria-label="關閉">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="settingsForm" class="drawer-body">
+        <div class="hint-banner">
+          <div>貼上您的 Google Apps Script 網頁應用程式網址（結尾為 <code>/exec</code>），即可在獨立安裝的手機 App 中即時讀寫 Google 試算表。</div>
+        </div>
+        <div class="field">
+          <label for="apiUrlInput">Apps Script 網頁應用程式網址</label>
+          <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field">
+          <label for="apiTokenInput">存取密碼（選填，對應 Code.gs 的 API_TOKEN）</label>
+          <input type="password" id="apiTokenInput" placeholder="若未設定請留空" autocomplete="off" />
+        </div>
+      </form>
+      <div class="drawer-footer">
+        <button type="button" class="btn-secondary" id="clearApiBtn">清除設定</button>
+        <button type="submit" form="settingsForm" class="btn-submit" id="saveApiBtn">連線並同步</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Embedded real snapshot for standalone/local preview when not running inside Apps Script
+    const SNAPSHOT_FALLBACK = {"updatedAt": "", "spreadsheetUrl": "", "vehicles": [{"name": "T-ROC", "color": "#2A99C9", "darkColor": "#1A759F", "recordCount": 0, "avgKmL": 0, "latestDistance": 0, "latestDate": "", "totalCost": 0, "totalDistance": 0, "maintCount": 0, "maintTotal": 0}, {"name": "HRV", "color": "#2CB58F", "darkColor": "#007F62", "recordCount": 0, "avgKmL": 0, "latestDistance": 0, "latestDate": "", "totalCost": 0, "totalDistance": 0, "maintCount": 0, "maintTotal": 0}, {"name": "CRV5", "color": "#7480B0", "darkColor": "#525E8E", "recordCount": 0, "avgKmL": 0, "latestDistance": 0, "latestDate": "", "totalCost": 0, "totalDistance": 0, "maintCount": 0, "maintTotal": 0}, {"name": "CRV2", "color": "#7D86D6", "darkColor": "#555EB5", "recordCount": 0, "avgKmL": 0, "latestDistance": 0, "latestDate": "", "totalCost": 0, "totalDistance": 0, "maintCount": 0, "maintTotal": 0}], "fuelRecords": [], "maintenanceRecords": []};
+
+    const VEHICLE_STYLES = {
+      'T-ROC': { color: '#2A99C9', dark: '#1A759F', bg: 'rgba(42, 153, 201, 0.11)' },
+      'HRV':   { color: '#2CB58F', dark: '#007F62', bg: 'rgba(44, 181, 143, 0.12)' },
+      'CRV5':  { color: '#7480B0', dark: '#525E8E', bg: 'rgba(116, 128, 176, 0.12)' },
+      'CRV2':  { color: '#7D86D6', dark: '#555EB5', bg: 'rgba(125, 134, 214, 0.12)' },
+    };
+
+    const isAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
+    const LOCAL_KEY = 'fleet_telemetry_demo_v1';
+    const API_CFG_KEY = 'fleet_telemetry_api_cfg_v1';
+    const LIVE_CACHE_KEY = 'fleet_telemetry_live_cache_v1';
+
+    let deferredInstallPrompt = null;
+
+    function getApiConfig() {
+      try {
+        const raw = localStorage.getItem(API_CFG_KEY);
+        return raw ? JSON.parse(raw) : { url: '', token: '' };
+      } catch (_) {
+        return { url: '', token: '' };
+      }
+    }
+
+    function saveApiConfig(cfg) {
+      localStorage.setItem(API_CFG_KEY, JSON.stringify({
+        url: String(cfg.url || '').trim(),
+        token: String(cfg.token || '').trim(),
+      }));
+    }
+
+    // Allow 1-click setup via ?api=https://...&token=...
+    (function checkUrlParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const apiParam = params.get('api');
+        if (apiParam && apiParam.startsWith('https://script.google.com/')) {
+          saveApiConfig({ url: apiParam, token: params.get('token') || '' });
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (_) {}
+    })();
+
+    // Register Service Worker for Android Chrome PWA installability
+    if (!isAppsScript && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.add('hidden');
+      showToast('已安裝到手機主畫面！');
+    });
+
+    const state = {
+      data: null,
+      tab: 'overview',         // overview | fuel | maintenance
+      vehicle: 'ALL',          // ALL | T-ROC | HRV | CRV5 | CRV2
+      chartMetric: 'kmL',      // kmL | ntPerKm | price
+      fuelQuery: '',
+      maintQuery: '',
+      activePointId: null,
+      pendingDelete: null,
+      saving: false,
+    };
+
+    // ---------- Helpers ----------
+    function fmtInt(n) {
+      if (n === null || n === undefined || isNaN(n)) return '—';
+      return Math.round(n).toLocaleString('en-US');
+    }
+
+    function fmtDec(n, digits = 2) {
+      if (n === null || n === undefined || isNaN(n)) return '—';
+      return Number(n).toFixed(digits);
+    }
+
+    function fmtMoney(n) {
+      if (n === null || n === undefined || isNaN(n)) return '—';
+      return '$' + Math.round(n).toLocaleString('en-US');
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${d.getFullYear()}-${mm}-${dd}`;
+    }
+
+    function toISO(dateStr) {
+      if (!dateStr) return todayISO();
+      const m = String(dateStr).match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (!m) return todayISO();
+      return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    }
+
+    function toSlashDate(isoStr) {
+      return String(isoStr || '').replace(/-/g, '/');
+    }
+
+    function dateToEpoch(str) {
+      if (!str) return 0;
+      const m = String(str).match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (!m) return 0;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+    }
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isErr ? ' error' : '');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function recomputeVehicles(data) {
+      const order = ['T-ROC', 'HRV', 'CRV5', 'CRV2'];
+      data.vehicles = order.map(name => {
+        const st = VEHICLE_STYLES[name];
+        const vFuel = data.fuelRecords
+          .filter(r => r.vehicle === name)
+          .sort((a, b) => a.rowIndex - b.rowIndex);
+        let sumD = 0, sumF = 0, totalCost = 0, latestDist = 0, latestDate = '';
+        vFuel.forEach((r, idx) => {
+          if (idx > 0 && r.distance !== null && vFuel[idx - 1].distance !== null) {
+            r.deltaD = Math.round((r.distance - vFuel[idx - 1].distance) * 10) / 10;
+          }
+          if (r.deltaD > 0 && r.fuel > 0) {
+            r.kmL = Math.round((r.deltaD / r.fuel) * 100) / 100;
+            sumD += r.deltaD;
+            sumF += r.fuel;
+          }
+          if (r.price > 0 && r.fuel > 0) {
+            r.cost = Math.round(r.price * r.fuel * 10) / 10;
+          }
+          if (r.cost > 0 && r.deltaD > 0) {
+            r.ntPerKm = Math.round((r.cost / r.deltaD) * 100) / 100;
+          }
+          if (r.cost > 0) totalCost += r.cost;
+          if (r.distance !== null && r.distance >= latestDist) {
+            latestDist = r.distance;
+            latestDate = r.date;
+          }
+        });
+        const vMaint = data.maintenanceRecords.filter(m => m.vehicle === name);
+        const maintTotal = vMaint.reduce((acc, m) => acc + (m.fee > 0 ? m.fee : 0), 0);
+        return {
+          name,
+          color: st.color,
+          darkColor: st.dark,
+          recordCount: vFuel.length,
+          avgKmL: sumF > 0 ? Math.round((sumD / sumF) * 100) / 100 : 0,
+          latestDistance: Math.round(latestDist),
+          latestDate,
+          totalCost: Math.round(totalCost),
+          totalDistance: Math.round(sumD),
+          maintCount: vMaint.length,
+          maintTotal: Math.round(maintTotal),
+        };
+      });
+      return data;
+    }
+
+    // ---------- Data Layer (Apps Script Native / Remote GAS JSON API / Local Fallback) ----------
+    async function callRemoteApi(fnName, args = []) {
+      const cfg = getApiConfig();
+      if (!cfg.url) throw new Error('尚未設定 Apps Script 網址');
+
+      if (fnName === 'getDashboardData') {
+        const sep = cfg.url.includes('?') ? '&' : '?';
+        const url = cfg.url + sep + 'api=1' + (cfg.token ? '&token=' + encodeURIComponent(cfg.token) : '');
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const json = await res.json();
+        if (!json || !json.ok) throw new Error((json && json.error) || 'API 回傳格式錯誤');
+        localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(json.data));
+        return json.data;
+      }
+
+      const body = { action: fnName, token: cfg.token || '' };
+      if (fnName === 'deleteFuelRecord' || fnName === 'deleteMaintenanceRecord') {
+        body.vehicle = args[0];
+        body.rowIndex = args[1];
+      } else {
+        body.payload = args[0];
+      }
+
+      // Use text/plain to avoid CORS preflight OPTIONS on Google Apps Script
+      const res = await fetch(cfg.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        redirect: 'follow',
+      });
+      const json = await res.json();
+      if (!json || !json.ok) throw new Error((json && json.error) || '寫入試算表失敗');
+      localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(json.data));
+      return json.data;
+    }
+
+    function runBackend(fnName, args = []) {
+      if (isAppsScript) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(err => reject(new Error(err && err.message ? err.message : String(err))))
+            [fnName](...args);
+        });
+      }
+
+      const cfg = getApiConfig();
+      if (cfg.url) {
+        return callRemoteApi(fnName, args);
+      }
+
+      return new Promise((resolve, reject) => {
+        // Local preview simulation backed by localStorage
+        setTimeout(() => {
+          try {
+            let current = state.data;
+            if (!current) {
+              const saved = localStorage.getItem(LOCAL_KEY);
+              current = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(SNAPSHOT_FALLBACK));
+            }
+            if (fnName === 'getDashboardData') {
+              resolve(recomputeVehicles(current));
+              return;
+            }
+            if (fnName === 'addFuelRecord') {
+              const p = args[0];
+              const maxRow = current.fuelRecords
+                .filter(r => r.vehicle === p.vehicle)
+                .reduce((m, r) => Math.max(m, r.rowIndex), 3);
+              const nextRow = maxRow + 1;
+              current.fuelRecords.push({
+                id: `${p.vehicle}-${nextRow}`,
+                vehicle: p.vehicle,
+                rowIndex: nextRow,
+                date: toSlashDate(p.date),
+                distance: Number(p.distance),
+                deltaD: null,
+                price: Number(p.price),
+                fuel: Number(p.fuel),
+                kmL: null,
+                days: null,
+                cost: Math.round(Number(p.price) * Number(p.fuel) * 10) / 10,
+                octane: String(p.octane || '95'),
+                note: '',
+                ntPerKm: null,
+              });
+            } else if (fnName === 'updateFuelRecord') {
+              const p = args[0];
+              const rec = current.fuelRecords.find(r => r.vehicle === p.vehicle && r.rowIndex === Number(p.rowIndex));
+              if (rec) {
+                rec.date = toSlashDate(p.date);
+                rec.distance = Number(p.distance);
+                rec.price = Number(p.price);
+                rec.fuel = Number(p.fuel);
+                rec.octane = String(p.octane || '95');
+                rec.cost = Math.round(rec.price * rec.fuel * 10) / 10;
+              }
+            } else if (fnName === 'deleteFuelRecord') {
+              const [veh, rowIndex] = args;
+              current.fuelRecords = current.fuelRecords.filter(r => !(r.vehicle === veh && r.rowIndex === Number(rowIndex)));
+            } else if (fnName === 'addMaintenanceRecord') {
+              const p = args[0];
+              const maxRow = current.maintenanceRecords
+                .filter(r => r.vehicle === p.vehicle)
+                .reduce((m, r) => Math.max(m, r.rowIndex), 1);
+              const nextRow = maxRow + 1;
+              current.maintenanceRecords.push({
+                id: `${p.vehicle}-m-${nextRow}`,
+                vehicle: p.vehicle,
+                rowIndex: nextRow,
+                date: toSlashDate(p.date),
+                ownDate: toSlashDate(p.date),
+                mileage: p.mileage ? Number(p.mileage) : null,
+                ownMileage: p.mileage ? Number(p.mileage) : null,
+                isSubItem: false,
+                item: p.item,
+                fee: p.fee !== '' && p.fee !== null ? Number(p.fee) : null,
+                totalFee: null,
+                note: p.note || '',
+              });
+            } else if (fnName === 'updateMaintenanceRecord') {
+              const p = args[0];
+              const rec = current.maintenanceRecords.find(r => r.vehicle === p.vehicle && r.rowIndex === Number(p.rowIndex));
+              if (rec) {
+                if (p.date) { rec.date = toSlashDate(p.date); rec.ownDate = rec.date; }
+                if (p.mileage !== '' && p.mileage !== null) { rec.mileage = Number(p.mileage); rec.ownMileage = Number(p.mileage); }
+                rec.item = p.item;
+                rec.fee = p.fee !== '' && p.fee !== null ? Number(p.fee) : null;
+                rec.note = p.note || '';
+                rec.totalFee = null;
+              }
+            } else if (fnName === 'deleteMaintenanceRecord') {
+              const [veh, rowIndex] = args;
+              current.maintenanceRecords = current.maintenanceRecords.filter(r => !(r.vehicle === veh && r.rowIndex === Number(rowIndex)));
+            }
+            recomputeVehicles(current);
+            localStorage.setItem(LOCAL_KEY, JSON.stringify(current));
+            resolve(current);
+          } catch (e) {
+            reject(e);
+          }
+        }, 140);
+      });
+    }
+
+    async function loadData(showNotify = false) {
+      const btn = document.getElementById('refreshBtn');
+      const cfg = getApiConfig();
+
+      // Instant startup from cached live data in PWA mode while fetching fresh sheet data
+      if (!state.data && !isAppsScript && cfg.url) {
+        try {
+          const cached = localStorage.getItem(LIVE_CACHE_KEY);
+          if (cached) {
+            state.data = JSON.parse(cached);
+            updateSyncBadge();
+            renderAll();
+          }
+        } catch (_) {}
+      }
+
+      btn.classList.add('spinning');
+      try {
+        const res = await runBackend('getDashboardData');
+        state.data = res;
+        updateSyncBadge();
+        renderAll();
+        if (showNotify) {
+          showToast((isAppsScript || cfg.url) ? '已從 Google 試算表同步最新資料' : '已重新載入本機預覽資料');
+        }
+      } catch (err) {
+        showToast('讀取失敗：' + err.message, true);
+      } finally {
+        btn.classList.remove('spinning');
+      }
+    }
+
+    function updateSyncBadge() {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      const settingsBtn = document.getElementById('settingsBtn');
+      const cfg = getApiConfig();
+      if (isAppsScript) {
+        dot.className = 'sync-dot';
+        txt.textContent = '即時同步';
+        settingsBtn.classList.add('hidden');
+      } else if (cfg.url) {
+        dot.className = 'sync-dot';
+        txt.textContent = '已連試算表';
+        settingsBtn.classList.remove('hidden');
+      } else {
+        dot.className = 'sync-dot demo';
+        txt.textContent = '尚未連線';
+        settingsBtn.classList.remove('hidden');
+      }
+      const sb = document.getElementById('setupBanner');
+      if (sb) sb.classList.toggle('hidden', Boolean(isAppsScript || cfg.url));
+    }
+
+    function openSettingsDrawer() {
+      const cfg = getApiConfig();
+      document.getElementById('apiUrlInput').value = cfg.url || '';
+      document.getElementById('apiTokenInput').value = cfg.token || '';
+      document.getElementById('settingsDrawer').classList.add('open');
+    }
+
+    function closeSettingsDrawer() {
+      document.getElementById('settingsDrawer').classList.remove('open');
+    }
+
+    // ---------- Rendering ----------
+    function renderAll() {
+      if (!state.data) return;
+      renderTabsUI();
+      renderFilterBar();
+      renderKpiGrid();
+      renderChart();
+      renderFuelSection();
+      renderMaintSection();
+    }
+
+    function renderTabsUI() {
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.tab);
+      });
+
+      const isMaint = state.tab === 'maintenance';
+      document.getElementById('desktopAddLabel').textContent = isMaint ? '新增保養' : '新增加油';
+      document.getElementById('mobileAddLabel').textContent = isMaint ? '新增保養' : '新增加油';
+
+      document.getElementById('chartSection').classList.toggle('hidden', state.tab !== 'overview');
+      document.getElementById('fuelSection').classList.toggle('hidden', state.tab === 'maintenance');
+      document.getElementById('maintSection').classList.toggle('hidden', state.tab === 'fuel');
+      document.getElementById('fuelSearch').classList.toggle('hidden', state.tab !== 'fuel');
+      document.getElementById('maintSearch').classList.toggle('hidden', state.tab !== 'maintenance');
+    }
+
+    function renderFilterBar() {
+      const bar = document.getElementById('filterBar');
+      const vehicles = state.data.vehicles;
+      let html = `
+        <button class="filter-pill ${state.vehicle === 'ALL' ? 'active-all' : ''}" data-veh="ALL">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+          全部車輛 (${vehicles.length})
+        </button>`;
+      vehicles.forEach(v => {
+        const active = state.vehicle === v.name;
+        const style = active
+          ? `background:${v.color};border-color:${v.color};color:#FFFFFF;`
+          : '';
+        const dotColor = active ? '#FFFFFF' : v.color;
+        html += `
+          <button class="filter-pill" style="${style}" data-veh="${esc(v.name)}">
+            <span class="dot" style="background:${dotColor}"></span>
+            ${esc(v.name)}
+          </button>`;
+      });
+      bar.innerHTML = html;
+      bar.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.veh;
+          state.vehicle = (state.vehicle === v && v !== 'ALL') ? 'ALL' : v;
+          state.activePointId = null;
+          renderAll();
+        });
+      });
+    }
+
+    function renderKpiGrid() {
+      const grid = document.getElementById('kpiGrid');
+      grid.innerHTML = state.data.vehicles.map(v => {
+        const isSelected = state.vehicle === v.name;
+        const isDimmed = state.vehicle !== 'ALL' && !isSelected;
+        const borderStyle = isSelected ? `border-color:${v.color};box-shadow:0 0 0 2px ${v.color}28;` : '';
+        const footerLabel = v.name === 'CRV2' ? '累計行駛' : '累計油資';
+        const footerVal = v.name === 'CRV2' ? `${fmtInt(v.totalDistance)} km` : fmtMoney(v.totalCost);
+        return `
+          <article class="kpi-card ${isDimmed ? 'dimmed' : ''} ${isSelected ? 'selected' : ''}" style="${borderStyle}" data-veh="${esc(v.name)}">
+            <div>
+              <div class="kpi-head">
+                <div class="kpi-name">
+                  <span class="dot" style="background:${v.color}"></span>
+                  ${esc(v.name)}
+                </div>
+                <span class="count-pill tabular">${v.recordCount} 筆</span>
+              </div>
+              <div class="kpi-metrics">
+                <div>
+                  <div class="kpi-label">平均油耗</div>
+                  <div class="kpi-val tabular" style="color:${v.darkColor}">${fmtDec(v.avgKmL, 2)}<span class="kpi-unit">km/L</span></div>
+                </div>
+                <div>
+                  <div class="kpi-label">最新里程</div>
+                  <div class="kpi-val tabular">${fmtInt(v.latestDistance)}<span class="kpi-unit">km</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="kpi-footer">
+              <span>${footerLabel}</span>
+              <strong class="tabular">${footerVal}</strong>
+            </div>
+          </article>`;
+      }).join('');
+
+      grid.querySelectorAll('.kpi-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const v = card.dataset.veh;
+          state.vehicle = state.vehicle === v ? 'ALL' : v;
+          state.activePointId = null;
+          renderAll();
+        });
+      });
+    }
+
+    function renderChart() {
+      const svg = document.getElementById('trendSvg');
+      const legend = document.getElementById('chartLegend');
+      const tooltip = document.getElementById('chartTooltip');
+      const mobileStrip = document.getElementById('mobilePointStrip');
+      tooltip.classList.remove('visible');
+      mobileStrip.classList.remove('visible');
+
+      const metricCfg = {
+        kmL:     { title: '油耗效率趨勢 (km/L)', unit: 'km/L', digits: 2 },
+        ntPerKm: { title: '每公里油資趨勢 (NT$/km)', unit: 'NT$/km', digits: 2 },
+        price:   { title: '加油油價趨勢 (NT$/L)', unit: 'NT$/L', digits: 1 },
+      }[state.chartMetric];
+
+      document.getElementById('chartTitle').textContent = metricCfg.title;
+
+      const visibleVehicles = state.vehicle === 'ALL'
+        ? state.data.vehicles
+        : state.data.vehicles.filter(v => v.name === state.vehicle);
+
+      legend.innerHTML = visibleVehicles.map(v => `
+        <span class="legend-item">
+          <span class="dot" style="background:${v.color}"></span>
+          ${esc(v.name)}
+        </span>`).join('');
+
+      // Gather valid chart points
+      const points = state.data.fuelRecords
+        .filter(r => (state.vehicle === 'ALL' || r.vehicle === state.vehicle) && r[state.chartMetric] !== null && r[state.chartMetric] > 0 && r.date)
+        .map(r => ({ ...r, ts: dateToEpoch(r.date), yVal: r[state.chartMetric] }))
+        .sort((a, b) => a.ts - b.ts);
+
+      const isMobileChart = window.innerWidth < 640;
+      const W = isMobileChart ? 400 : 860;
+      const H = isMobileChart ? 215 : 270;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      if (points.length === 0) {
+        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#64748B" font-size="14">目前沒有可繪製的趨勢資料</text>`;
+        return;
+      }
+
+      const padL = isMobileChart ? 34 : 44;
+      const padR = 14;
+      const padT = 16;
+      const padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const minTs = points[0].ts;
+      const maxTs = points[points.length - 1].ts;
+      const tsSpan = Math.max(maxTs - minTs, 86400000);
+
+      let minY = Math.min(...points.map(p => p.yVal));
+      let maxY = Math.max(...points.map(p => p.yVal));
+      const yPad = Math.max((maxY - minY) * 0.14, state.chartMetric === 'ntPerKm' ? 0.3 : 1.2);
+      minY = Math.max(0, Math.floor((minY - yPad) * 10) / 10);
+      maxY = Math.ceil((maxY + yPad) * 10) / 10;
+      const ySpan = Math.max(maxY - minY, 1);
+
+      const xScale = ts => padL + ((ts - minTs) / tsSpan) * plotW;
+      const yScale = v => padT + plotH - ((v - minY) / ySpan) * plotH;
+
+      // Gridlines
+      let markup = '';
+      const yTicks = isMobileChart ? 4 : 5;
+      const axisFont = isMobileChart ? 11 : 11.5;
+      for (let i = 0; i <= yTicks; i++) {
+        const val = minY + (ySpan * i) / yTicks;
+        const y = yScale(val);
+        const lbl = state.chartMetric === 'kmL' ? Math.round(val) : val.toFixed(1);
+        markup += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="4 4" stroke-width="1"/>
+          <text x="${padL - 7}" y="${y + 4}" text-anchor="end" fill="#64748B" font-size="${axisFont}" font-family="ui-sans-serif, system-ui">${lbl}</text>`;
+      }
+
+      // X-axis date ticks
+      const xTicks = Math.min(isMobileChart ? 4 : 5, Math.max(2, points.length));
+      for (let i = 0; i <= xTicks; i++) {
+        const ts = minTs + (tsSpan * i) / xTicks;
+        const x = xScale(ts);
+        const d = new Date(ts);
+        const label = `${String(d.getFullYear()).slice(-2)}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const anchor = i === 0 ? 'start' : (i === xTicks ? 'end' : 'middle');
+        markup += `<text x="${x}" y="${H - 7}" text-anchor="${anchor}" fill="#64748B" font-size="${axisFont}" font-family="ui-sans-serif, system-ui">${label}</text>`;
+      }
+
+      // Series polylines
+      visibleVehicles.forEach(v => {
+        const series = points.filter(p => p.vehicle === v.name);
+        if (series.length === 0) return;
+        const dPath = series.map((p, i) => `${i === 0 ? 'M' : 'L'}${xScale(p.ts).toFixed(1)},${yScale(p.yVal).toFixed(1)}`).join(' ');
+        markup += `<path d="${dPath}" fill="none" stroke="${v.color}" stroke-width="${isMobileChart ? 2.2 : 2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      });
+
+      // Data points with generous invisible hit target for mobile touch
+      const pointMap = {};
+      const baseR = isMobileChart ? 3.2 : 3.8;
+      const activeR = isMobileChart ? 5.8 : 6.5;
+      points.forEach(p => {
+        const st = VEHICLE_STYLES[p.vehicle];
+        const cx = xScale(p.ts);
+        const cy = yScale(p.yVal);
+        pointMap[p.id] = { p, cx, cy, st };
+        const isActive = state.activePointId === p.id;
+        markup += `
+          <g class="chart-pt" data-id="${esc(p.id)}" style="cursor:pointer;">
+            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="13" fill="transparent"/>
+            <circle class="pt-dot" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}"
+              r="${isActive ? activeR : baseR}"
+              fill="${isActive ? '#FFFFFF' : st.color}"
+              stroke="${st.color}"
+              stroke-width="${isActive ? 2.6 : 1.4}"/>
+          </g>`;
+      });
+
+      svg.innerHTML = markup;
+
+      function activatePoint(id) {
+        const info = pointMap[id];
+        if (!info) return;
+        state.activePointId = id;
+        svg.querySelectorAll('.chart-pt').forEach(g => {
+          const gid = g.dataset.id;
+          const dot = g.querySelector('.pt-dot');
+          const gInfo = pointMap[gid];
+          const active = gid === id;
+          dot.setAttribute('r', active ? String(activeR) : String(baseR));
+          dot.setAttribute('fill', active ? '#FFFFFF' : gInfo.st.color);
+          dot.setAttribute('stroke-width', active ? '2.6' : '1.4');
+        });
+
+        const { p, cx, cy, st } = info;
+        if (window.innerWidth < 768) {
+          tooltip.classList.remove('visible');
+          mobileStrip.innerHTML = `
+            <div class="tt-head" style="margin-bottom:0;padding-bottom:5px;">
+              <span class="dot" style="background:${st.color}"></span>
+              <span>${esc(p.vehicle)} · ${esc(p.date)}</span>
+              <span style="margin-left:auto;color:${st.dark};font-weight:800;" class="tabular">${fmtDec(p.kmL, 2)} km/L</span>
+            </div>
+            <div class="mps-grid tabular">
+              <div class="tt-row"><span>油價</span><strong>${fmtDec(p.price, 1)} NT$/L</strong></div>
+              <div class="tt-row"><span>每公里</span><strong>${p.ntPerKm !== null ? '$' + fmtDec(p.ntPerKm, 2) + '/km' : '—'}</strong></div>
+              <div class="tt-row"><span>行駛</span><strong>${p.deltaD ? fmtInt(p.deltaD) + ' km' : '—'}</strong></div>
+              <div class="tt-row"><span>金額</span><strong>${fmtMoney(p.cost)}</strong></div>
+            </div>`;
+          mobileStrip.classList.add('visible');
+          return;
+        }
+
+        mobileStrip.classList.remove('visible');
+        tooltip.innerHTML = `
+          <div class="tt-head">
+            <span class="dot" style="background:${st.color}"></span>
+            <span>${esc(p.vehicle)} · ${esc(p.date)}</span>
+          </div>
+          <div class="tt-row"><span>油耗</span><strong class="tabular">${fmtDec(p.kmL, 2)} km/L</strong></div>
+          <div class="tt-row"><span>油價</span><strong class="tabular">${fmtDec(p.price, 1)} NT$/L</strong></div>
+          <div class="tt-row"><span>每公里油資</span><strong class="tabular">${p.ntPerKm !== null ? fmtDec(p.ntPerKm, 2) + ' NT$/km' : '—'}</strong></div>
+          <div class="tt-row"><span>行駛 / 金額</span><strong class="tabular">${p.deltaD ? fmtInt(p.deltaD) + ' km' : '—'} / ${fmtMoney(p.cost)}</strong></div>
+        `;
+        tooltip.classList.add('visible');
+
+        const wrap = document.getElementById('chartWrap');
+        const wrapRect = wrap.getBoundingClientRect();
+        const svgRect = svg.getBoundingClientRect();
+        const pxX = (cx / W) * svgRect.width + (svgRect.left - wrapRect.left);
+        const pxY = (cy / H) * svgRect.height + (svgRect.top - wrapRect.top);
+        const ttW = tooltip.offsetWidth || 185;
+        const ttH = tooltip.offsetHeight || 110;
+        let left = pxX - ttW / 2;
+        left = Math.max(10, Math.min(wrapRect.width - ttW - 10, left));
+        let top = pxY - ttH - 14;
+        if (top < 6) top = pxY + 14;
+        tooltip.style.left = left + 'px';
+        tooltip.style.top = top + 'px';
+      }
+
+      svg.querySelectorAll('.chart-pt').forEach(g => {
+        g.addEventListener('mouseenter', () => {
+          if (window.innerWidth >= 768) activatePoint(g.dataset.id);
+        });
+        g.addEventListener('click', e => {
+          e.stopPropagation();
+          activatePoint(g.dataset.id);
+        });
+      });
+    }
+
+    function renderFuelSection() {
+      const q = state.fuelQuery.trim().toLowerCase();
+      let list = state.data.fuelRecords.filter(r => {
+        if (state.vehicle !== 'ALL' && r.vehicle !== state.vehicle) return false;
+        if (!q) return true;
+        return (
+          r.vehicle.toLowerCase().includes(q) ||
+          r.date.toLowerCase().includes(q) ||
+          String(r.octane || '').includes(q) ||
+          String(r.note || '').toLowerCase().includes(q)
+        );
+      });
+
+      // Sort newest first
+      list.sort((a, b) => dateToEpoch(b.date) - dateToEpoch(a.date) || b.rowIndex - a.rowIndex);
+
+      document.getElementById('fuelCountPill').textContent = `${list.length} 筆`;
+
+      const isPreview = state.tab === 'overview';
+      const displayed = isPreview ? list.slice(0, 12) : list;
+      const footer = document.getElementById('fuelFooterLink');
+      footer.classList.toggle('hidden', !isPreview || list.length <= 12);
+      document.getElementById('viewAllFuelBtn').textContent = `查看全部 ${list.length} 筆加油紀錄 →`;
+
+      const mList = document.getElementById('fuelMobileList');
+      const tBody = document.getElementById('fuelTableBody');
+
+      if (displayed.length === 0) {
+        mList.innerHTML = `<div class="empty-state">找不到符合條件的加油紀錄</div>`;
+        tBody.innerHTML = `<tr><td colspan="10" class="empty-state">找不到符合條件的加油紀錄</td></tr>`;
+        return;
+      }
+
+      mList.innerHTML = displayed.map(r => {
+        const st = VEHICLE_STYLES[r.vehicle];
+        const oct = r.octane ? `<span class="octane-chip">${esc(r.octane)}</span>` : '';
+        return `
+          <div class="m-row-card">
+            <div class="m-card-top">
+              <div class="m-card-left">
+                <span class="v-badge" style="background:${st.bg};color:${st.dark}">
+                  <span class="dot" style="background:${st.color}"></span>${esc(r.vehicle)}
+                </span>
+                <span class="m-date tabular">${esc(r.date)}</span>
+                ${oct}
+              </div>
+              <div class="m-hero-val tabular" style="color:${st.dark}">
+                ${r.kmL !== null ? fmtDec(r.kmL, 2) + '<span class="m-hero-unit">km/L</span>' : '<span class="m-hero-unit">首次加油</span>'}
+              </div>
+            </div>
+            <div class="m-grid-3 tabular">
+              <div>
+                <div class="m-stat-lbl">總里程 / 行駛</div>
+                <div class="m-stat-val">${fmtInt(r.distance)}</div>
+                <div class="m-stat-sub">${r.deltaD !== null ? '+' + fmtInt(r.deltaD) + ' km' : '—'}</div>
+              </div>
+              <div>
+                <div class="m-stat-lbl">油價 / 油量</div>
+                <div class="m-stat-val">${r.price !== null ? '$' + fmtDec(r.price, 1) : '—'}</div>
+                <div class="m-stat-sub">${r.fuel !== null ? fmtDec(r.fuel, 2) + ' L' : '—'}</div>
+              </div>
+              <div>
+                <div class="m-stat-lbl">金額 / NT$/km</div>
+                <div class="m-stat-val">${fmtMoney(r.cost)}</div>
+                <div class="m-stat-sub">${r.ntPerKm !== null ? '$' + fmtDec(r.ntPerKm, 2) + '/km' : '—'}</div>
+              </div>
+            </div>
+            <div class="m-card-actions">
+              <span class="m-note">${r.note ? esc(r.note) : (r.days ? `距上次 ${r.days} 天` : '')}</span>
+              <div class="action-btns">
+                <button class="row-action-btn" data-edit-fuel="${esc(r.id)}">編輯</button>
+                <button class="row-action-btn del" data-del-fuel="${esc(r.id)}">刪除</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      tBody.innerHTML = displayed.map(r => {
+        const st = VEHICLE_STYLES[r.vehicle];
+        return `
+          <tr>
+            <td>
+              <span class="v-badge" style="background:${st.bg};color:${st.dark}">
+                <span class="dot" style="background:${st.color}"></span>${esc(r.vehicle)}
+              </span>
+            </td>
+            <td class="tabular">${esc(r.date)}</td>
+            <td class="num tabular">${fmtInt(r.distance)}</td>
+            <td class="num tabular" style="color:var(--subtle)">${r.deltaD !== null ? fmtInt(r.deltaD) : '—'}</td>
+            <td class="num tabular">${r.price !== null ? fmtDec(r.price, 1) : '—'}</td>
+            <td class="num tabular">${r.fuel !== null ? fmtDec(r.fuel, 2) : '—'}</td>
+            <td class="num tabular" style="font-weight:800;color:${st.dark}">${r.kmL !== null ? fmtDec(r.kmL, 2) : '—'}</td>
+            <td class="num tabular">${fmtMoney(r.cost)}</td>
+            <td class="num tabular" style="color:var(--muted)">${r.ntPerKm !== null ? fmtDec(r.ntPerKm, 2) : '—'}</td>
+            <td class="num">
+              <div class="table-actions">
+                <button class="tbl-icon-btn" title="編輯" data-edit-fuel="${esc(r.id)}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                </button>
+                <button class="tbl-icon-btn del" title="刪除" data-del-fuel="${esc(r.id)}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      document.querySelectorAll('[data-edit-fuel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.data.fuelRecords.find(x => x.id === btn.dataset.editFuel);
+          if (rec) openFuelDrawer(rec);
+        });
+      });
+      document.querySelectorAll('[data-del-fuel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.data.fuelRecords.find(x => x.id === btn.dataset.delFuel);
+          if (rec) openConfirm('fuel', rec);
+        });
+      });
+    }
+
+    function renderMaintSection() {
+      const q = state.maintQuery.trim().toLowerCase();
+      let list = state.data.maintenanceRecords.filter(m => {
+        if (state.vehicle !== 'ALL' && m.vehicle !== state.vehicle) return false;
+        if (!q) return true;
+        return (
+          m.vehicle.toLowerCase().includes(q) ||
+          m.date.toLowerCase().includes(q) ||
+          m.item.toLowerCase().includes(q) ||
+          (m.note || '').toLowerCase().includes(q)
+        );
+      });
+
+      // Keep newest visits on top, preserving sub-item order inside the same visit
+      list.sort((a, b) => dateToEpoch(b.date) - dateToEpoch(a.date) || a.rowIndex - b.rowIndex);
+
+      document.getElementById('maintCountPill').textContent = `${list.length} 筆`;
+
+      const mList = document.getElementById('maintMobileList');
+      const tBody = document.getElementById('maintTableBody');
+
+      if (list.length === 0) {
+        mList.innerHTML = `<div class="empty-state">目前沒有保養或維修紀錄</div>`;
+        tBody.innerHTML = `<tr><td colspan="7" class="empty-state">目前沒有保養或維修紀錄</td></tr>`;
+        return;
+      }
+
+      mList.innerHTML = list.map(m => {
+        const st = VEHICLE_STYLES[m.vehicle];
+        const amountDisplay = m.totalFee !== null
+          ? `總計 ${fmtMoney(m.totalFee)}`
+          : (m.fee !== null ? fmtMoney(m.fee) : '—');
+        return `
+          <div class="m-row-card ${m.isSubItem ? 'sub-item' : ''}">
+            <div class="m-card-top">
+              <div class="m-card-left">
+                <span class="v-badge" style="background:${st.bg};color:${st.dark}">
+                  <span class="dot" style="background:${st.color}"></span>${esc(m.vehicle)}
+                </span>
+                <span class="m-date tabular">${esc(m.date || '—')}</span>
+                ${m.mileage !== null ? `<span class="octane-chip tabular">${fmtInt(m.mileage)} km</span>` : ''}
+              </div>
+              <div class="m-hero-val tabular" style="color:${m.totalFee !== null ? st.dark : 'var(--text)'};font-size:15px;">
+                ${amountDisplay}
+              </div>
+            </div>
+            <div style="font-size:14.5px;font-weight:700;color:var(--text);">
+              ${m.isSubItem ? '↳ ' : ''}${esc(m.item || '—')}
+            </div>
+            <div class="m-card-actions">
+              <span class="m-note">${m.note ? '備註：' + esc(m.note) : ''}</span>
+              <div class="action-btns">
+                <button class="row-action-btn" data-edit-maint="${esc(m.id)}">編輯</button>
+                <button class="row-action-btn del" data-del-maint="${esc(m.id)}">刪除</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      tBody.innerHTML = list.map(m => {
+        const st = VEHICLE_STYLES[m.vehicle];
+        const col6 = m.totalFee !== null
+          ? `<strong style="color:${st.dark}">${fmtMoney(m.totalFee)}</strong>`
+          : (m.note ? esc(m.note) : '—');
+        return `
+          <tr class="${m.isSubItem ? 'sub-row' : ''}">
+            <td>
+              <span class="v-badge" style="background:${st.bg};color:${st.dark}">
+                <span class="dot" style="background:${st.color}"></span>${esc(m.vehicle)}
+              </span>
+            </td>
+            <td class="tabular">${esc(m.date || '—')}</td>
+            <td class="num tabular">${m.mileage !== null ? fmtInt(m.mileage) : '—'}</td>
+            <td style="font-weight:${m.isSubItem ? '500' : '700'};padding-left:${m.isSubItem ? '24px' : '14px'}">
+              ${m.isSubItem ? '↳ ' : ''}${esc(m.item || '—')}
+            </td>
+            <td class="num tabular">${m.fee !== null ? fmtMoney(m.fee) : '—'}</td>
+            <td class="num tabular">${col6}</td>
+            <td class="num">
+              <div class="table-actions">
+                <button class="tbl-icon-btn" title="編輯" data-edit-maint="${esc(m.id)}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                </button>
+                <button class="tbl-icon-btn del" title="刪除" data-del-maint="${esc(m.id)}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      document.querySelectorAll('[data-edit-maint]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.data.maintenanceRecords.find(x => x.id === btn.dataset.editMaint);
+          if (rec) openMaintDrawer(rec);
+        });
+      });
+      document.querySelectorAll('[data-del-maint]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.data.maintenanceRecords.find(x => x.id === btn.dataset.delMaint);
+          if (rec) openConfirm('maint', rec);
+        });
+      });
+    }
+
+    // ---------- Fuel Drawer Logic ----------
+    function updateFuelHintAndCalc() {
+      const veh = document.getElementById('fuelVehicle').value;
+      const rowIdx = Number(document.getElementById('fuelRowIndex').value || 0);
+      const vRecords = (state.data ? state.data.fuelRecords : [])
+        .filter(r => r.vehicle === veh && (!rowIdx || r.rowIndex < rowIdx))
+        .sort((a, b) => a.rowIndex - b.rowIndex);
+      const prev = vRecords[vRecords.length - 1];
+      const hintEl = document.getElementById('fuelLastOdoText');
+      if (prev && prev.distance !== null) {
+        hintEl.textContent = `前次紀錄：${fmtInt(prev.distance)} km（${prev.date}，油價 $${fmtDec(prev.price, 1)}）`;
+      } else {
+        hintEl.textContent = '尚無前次里程紀錄';
+      }
+
+      const dist = Number(document.getElementById('fuelDistance').value);
+      const price = Number(document.getElementById('fuelPrice').value);
+      const liters = Number(document.getElementById('fuelLiters').value);
+      const calcBox = document.getElementById('fuelPreviewCalc');
+
+      if (prev && prev.distance !== null && dist > prev.distance && liters > 0) {
+        const d = dist - prev.distance;
+        const kml = d / liters;
+        const cost = price > 0 ? price * liters : 0;
+        const ntkm = cost > 0 ? cost / d : 0;
+        document.getElementById('prevDeltaD').textContent = `+${fmtInt(d)} km`;
+        document.getElementById('prevKmL').textContent = `${fmtDec(kml, 2)} km/L`;
+        document.getElementById('prevNtKm').textContent = ntkm > 0 ? `$${fmtDec(ntkm, 2)}` : '—';
+        calcBox.classList.remove('hidden');
+      } else {
+        calcBox.classList.add('hidden');
+      }
+    }
+
+    function openFuelDrawer(rec = null) {
+      const drawer = document.getElementById('fuelDrawer');
+      const isEdit = Boolean(rec);
+      document.getElementById('fuelDrawerTitle').textContent = isEdit ? '編輯加油紀錄' : '新增加油紀錄';
+      document.getElementById('fuelRowIndex').value = isEdit ? rec.rowIndex : '';
+
+      const vehSelect = document.getElementById('fuelVehicle');
+      vehSelect.value = isEdit ? rec.vehicle : (state.vehicle !== 'ALL' ? state.vehicle : 'T-ROC');
+      vehSelect.disabled = isEdit;
+
+      document.getElementById('fuelDate').value = isEdit ? toISO(rec.date) : todayISO();
+      document.getElementById('fuelDistance').value = isEdit && rec.distance !== null ? rec.distance : '';
+
+      // Default price & octane from last record of that vehicle for faster mobile entry
+      const lastVehRec = state.data.fuelRecords
+        .filter(r => r.vehicle === vehSelect.value)
+        .sort((a, b) => b.rowIndex - a.rowIndex)[0];
+
+      document.getElementById('fuelPrice').value = isEdit && rec.price !== null
+        ? rec.price
+        : (lastVehRec && lastVehRec.price ? lastVehRec.price : '');
+      document.getElementById('fuelLiters').value = isEdit && rec.fuel !== null ? rec.fuel : '';
+      document.getElementById('fuelCost').value = isEdit && rec.cost !== null ? Math.round(rec.cost) : '';
+      document.getElementById('fuelOctane').value = (isEdit && rec.octane)
+        ? rec.octane
+        : (lastVehRec && lastVehRec.octane ? lastVehRec.octane : '95');
+
+      updateFuelHintAndCalc();
+      drawer.classList.add('open');
+    }
+
+    function closeFuelDrawer() {
+      document.getElementById('fuelDrawer').classList.remove('open');
+    }
+
+    // ---------- Maintenance Drawer Logic ----------
+    function openMaintDrawer(rec = null) {
+      const drawer = document.getElementById('maintDrawer');
+      const isEdit = Boolean(rec);
+      document.getElementById('maintDrawerTitle').textContent = isEdit ? '編輯保養紀錄' : '新增保養紀錄';
+      document.getElementById('maintRowIndex').value = isEdit ? rec.rowIndex : '';
+      document.getElementById('maintIsSub').value = isEdit && rec.isSubItem ? '1' : '';
+
+      const vehSelect = document.getElementById('maintVehicle');
+      vehSelect.value = isEdit ? rec.vehicle : (state.vehicle !== 'ALL' ? state.vehicle : 'T-ROC');
+      vehSelect.disabled = isEdit;
+
+      const vSummary = state.data.vehicles.find(v => v.name === vehSelect.value);
+      document.getElementById('maintDate').value = isEdit ? toISO(rec.date) : todayISO();
+      document.getElementById('maintMileage').value = isEdit
+        ? (rec.ownMileage !== null ? rec.ownMileage : (rec.mileage !== null ? rec.mileage : ''))
+        : (vSummary && vSummary.latestDistance ? vSummary.latestDistance : '');
+      document.getElementById('maintItem').value = isEdit ? rec.item : '';
+      document.getElementById('maintFee').value = isEdit && rec.fee !== null ? rec.fee : '';
+      document.getElementById('maintNote').value = isEdit
+        ? (rec.note || (rec.totalFee !== null ? String(rec.totalFee) : ''))
+        : '';
+
+      drawer.classList.add('open');
+    }
+
+    function closeMaintDrawer() {
+      document.getElementById('maintDrawer').classList.remove('open');
+    }
+
+    // ---------- Delete Confirm ----------
+    function openConfirm(type, rec) {
+      state.pendingDelete = { type, rec };
+      const desc = type === 'fuel'
+        ? `將刪除 ${rec.vehicle} 在 ${rec.date}（里程 ${fmtInt(rec.distance)} km）的加油紀錄。`
+        : `將刪除 ${rec.vehicle} 在 ${rec.date || '—'} 的「${rec.item}」保養紀錄。`;
+      document.getElementById('confirmDesc').textContent = desc;
+      document.getElementById('confirmDialog').classList.add('open');
+    }
+
+    function closeConfirm() {
+      state.pendingDelete = null;
+      document.getElementById('confirmDialog').classList.remove('open');
+    }
+
+    // ---------- Event Wiring ----------
+    function bindEvents() {
+      // Tab switching (desktop segmented + mobile bottom nav)
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tab = btn.dataset.tab;
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('viewAllFuelBtn').addEventListener('click', () => {
+        state.tab = 'fuel';
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Chart metric tabs
+      document.querySelectorAll('.metric-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartMetric = btn.dataset.metric;
+          state.activePointId = null;
+          document.querySelectorAll('.metric-tab').forEach(b => b.classList.toggle('active', b === btn));
+          renderChart();
+        });
+      });
+
+      // Dismiss chart tooltip when tapping outside & re-render chart on resize
+      document.addEventListener('click', () => {
+        if (state.activePointId) {
+          state.activePointId = null;
+          document.getElementById('chartTooltip').classList.remove('visible');
+          document.getElementById('mobilePointStrip').classList.remove('visible');
+        }
+      });
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.data && state.tab === 'overview') renderChart();
+        }, 120);
+      });
+
+      // Search inputs
+      document.getElementById('fuelSearch').addEventListener('input', e => {
+        state.fuelQuery = e.target.value;
+        renderFuelSection();
+      });
+      document.getElementById('maintSearch').addEventListener('input', e => {
+        state.maintQuery = e.target.value;
+        renderMaintSection();
+      });
+
+      // Refresh & PWA install / settings
+      document.getElementById('refreshBtn').addEventListener('click', () => loadData(true));
+      document.getElementById('settingsBtn').addEventListener('click', openSettingsDrawer);
+      const sb = document.getElementById('setupBanner'); if (sb) sb.addEventListener('click', openSettingsDrawer);
+      document.getElementById('syncBadge').addEventListener('click', () => {
+        if (!isAppsScript) openSettingsDrawer();
+      });
+      document.getElementById('closeSettingsDrawer').addEventListener('click', closeSettingsDrawer);
+      document.getElementById('settingsDrawer').addEventListener('click', e => {
+        if (e.target.id === 'settingsDrawer') closeSettingsDrawer();
+      });
+      document.getElementById('clearApiBtn').addEventListener('click', () => {
+        localStorage.removeItem(API_CFG_KEY);
+        localStorage.removeItem(LIVE_CACHE_KEY);
+        state.data = null;
+        closeSettingsDrawer();
+        loadData(true);
+      });
+      document.getElementById('settingsForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const url = document.getElementById('apiUrlInput').value.trim();
+        const token = document.getElementById('apiTokenInput').value.trim();
+        if (!url) {
+          showToast('請輸入 Apps Script 網頁應用程式網址', true);
+          return;
+        }
+        const btn = document.getElementById('saveApiBtn');
+        btn.disabled = true;
+        btn.textContent = '連線測試中...';
+        const prev = getApiConfig();
+        saveApiConfig({ url, token });
+        try {
+          const data = await callRemoteApi('getDashboardData');
+          state.data = data;
+          updateSyncBadge();
+          renderAll();
+          closeSettingsDrawer();
+          showToast('已成功連線至 Google 試算表！');
+        } catch (err) {
+          saveApiConfig(prev);
+          updateSyncBadge();
+          showToast('連線失敗：' + err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '連線並同步';
+        }
+      });
+
+      document.getElementById('installAppBtn').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          document.getElementById('installAppBtn').classList.add('hidden');
+        }
+      });
+
+      // Add CTAs
+      const handleAdd = () => {
+        if (state.tab === 'maintenance') openMaintDrawer(null);
+        else openFuelDrawer(null);
+      };
+      document.getElementById('desktopAddBtn').addEventListener('click', handleAdd);
+      document.getElementById('mobileAddBtn').addEventListener('click', handleAdd);
+
+      // Fuel drawer controls & bidirectional Liters <-> Cost auto-calc
+      document.getElementById('closeFuelDrawer').addEventListener('click', closeFuelDrawer);
+      document.getElementById('cancelFuelBtn').addEventListener('click', closeFuelDrawer);
+      document.getElementById('fuelDrawer').addEventListener('click', e => {
+        if (e.target.id === 'fuelDrawer') closeFuelDrawer();
+      });
+
+      document.getElementById('fuelVehicle').addEventListener('change', () => {
+        const veh = document.getElementById('fuelVehicle').value;
+        const lastRec = state.data.fuelRecords.filter(r => r.vehicle === veh).sort((a, b) => b.rowIndex - a.rowIndex)[0];
+        if (lastRec) {
+          if (lastRec.price) document.getElementById('fuelPrice').value = lastRec.price;
+          if (lastRec.octane) document.getElementById('fuelOctane').value = lastRec.octane;
+        }
+        updateFuelHintAndCalc();
+      });
+
+      document.getElementById('fuelDistance').addEventListener('input', updateFuelHintAndCalc);
+      document.getElementById('fuelPrice').addEventListener('input', () => {
+        const p = Number(document.getElementById('fuelPrice').value);
+        const l = Number(document.getElementById('fuelLiters').value);
+        if (p > 0 && l > 0) document.getElementById('fuelCost').value = Math.round(p * l);
+        updateFuelHintAndCalc();
+      });
+      document.getElementById('fuelLiters').addEventListener('input', () => {
+        const p = Number(document.getElementById('fuelPrice').value);
+        const l = Number(document.getElementById('fuelLiters').value);
+        if (p > 0 && l > 0) document.getElementById('fuelCost').value = Math.round(p * l);
+        updateFuelHintAndCalc();
+      });
+      document.getElementById('fuelCost').addEventListener('input', () => {
+        const p = Number(document.getElementById('fuelPrice').value);
+        const c = Number(document.getElementById('fuelCost').value);
+        if (p > 0 && c > 0) {
+          document.getElementById('fuelLiters').value = (c / p).toFixed(2);
+        }
+        updateFuelHintAndCalc();
+      });
+
+      document.getElementById('fuelForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (state.saving) return;
+        const saveBtn = document.getElementById('saveFuelBtn');
+        const rowIndex = document.getElementById('fuelRowIndex').value;
+        const payload = {
+          rowIndex: rowIndex ? Number(rowIndex) : null,
+          vehicle: document.getElementById('fuelVehicle').value,
+          date: document.getElementById('fuelDate').value,
+          distance: document.getElementById('fuelDistance').value,
+          price: document.getElementById('fuelPrice').value,
+          fuel: document.getElementById('fuelLiters').value,
+          octane: document.getElementById('fuelOctane').value,
+        };
+        state.saving = true;
+        saveBtn.disabled = true;
+        saveBtn.textContent = '儲存中...';
+        try {
+          const fn = rowIndex ? 'updateFuelRecord' : 'addFuelRecord';
+          state.data = await runBackend(fn, [payload]);
+          closeFuelDrawer();
+          renderAll();
+          showToast(rowIndex ? '已更新加油紀錄' : '已新增加油紀錄');
+        } catch (err) {
+          showToast('儲存失敗：' + err.message, true);
+        } finally {
+          state.saving = false;
+          saveBtn.disabled = false;
+          saveBtn.textContent = '儲存紀錄';
+        }
+      });
+
+      // Maintenance drawer controls
+      document.getElementById('closeMaintDrawer').addEventListener('click', closeMaintDrawer);
+      document.getElementById('cancelMaintBtn').addEventListener('click', closeMaintDrawer);
+      document.getElementById('maintDrawer').addEventListener('click', e => {
+        if (e.target.id === 'maintDrawer') closeMaintDrawer();
+      });
+      document.querySelectorAll('#maintQuickChips .quick-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.getElementById('maintItem').value = chip.dataset.val;
+        });
+      });
+
+      document.getElementById('maintForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (state.saving) return;
+        const saveBtn = document.getElementById('saveMaintBtn');
+        const rowIndex = document.getElementById('maintRowIndex').value;
+        const payload = {
+          rowIndex: rowIndex ? Number(rowIndex) : null,
+          isSubItem: document.getElementById('maintIsSub').value === '1',
+          vehicle: document.getElementById('maintVehicle').value,
+          date: document.getElementById('maintDate').value,
+          mileage: document.getElementById('maintMileage').value,
+          item: document.getElementById('maintItem').value,
+          fee: document.getElementById('maintFee').value,
+          note: document.getElementById('maintNote').value,
+        };
+        state.saving = true;
+        saveBtn.disabled = true;
+        saveBtn.textContent = '儲存中...';
+        try {
+          const fn = rowIndex ? 'updateMaintenanceRecord' : 'addMaintenanceRecord';
+          state.data = await runBackend(fn, [payload]);
+          closeMaintDrawer();
+          renderAll();
+          showToast(rowIndex ? '已更新保養紀錄' : '已新增保養紀錄');
+        } catch (err) {
+          showToast('儲存失敗：' + err.message, true);
+        } finally {
+          state.saving = false;
+          saveBtn.disabled = false;
+          saveBtn.textContent = '儲存紀錄';
+        }
+      });
+
+      // Confirm dialog
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmDialog').addEventListener('click', e => {
+        if (e.target.id === 'confirmDialog') closeConfirm();
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', async () => {
+        if (!state.pendingDelete || state.saving) return;
+        const { type, rec } = state.pendingDelete;
+        const btn = document.getElementById('confirmOkBtn');
+        state.saving = true;
+        btn.disabled = true;
+        btn.textContent = '刪除中...';
+        try {
+          const fn = type === 'fuel' ? 'deleteFuelRecord' : 'deleteMaintenanceRecord';
+          state.data = await runBackend(fn, [rec.vehicle, rec.rowIndex]);
+          closeConfirm();
+          renderAll();
+          showToast('已刪除紀錄');
+        } catch (err) {
+          showToast('刪除失敗：' + err.message, true);
+        } finally {
+          state.saving = false;
+          btn.disabled = false;
+          btn.textContent = '確認刪除';
+        }
+      });
+    }
+
+    bindEvents();
+    loadData(false);
+  </script>
+</body>
+</html>
