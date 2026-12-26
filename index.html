@@ -1687,6 +1687,7 @@
           <label for="apiTokenInput">存取密碼（選填，對應 Code.gs 的 API_TOKEN）</label>
           <input type="password" id="apiTokenInput" placeholder="若未設定請留空" autocomplete="off" />
         </div>
+        <div id="settingsErrorBox" class="hidden" style="background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.5;white-space:pre-line;"></div>
       </form>
       <div class="drawer-footer">
         <button type="button" class="btn-secondary" id="clearApiBtn">清除設定</button>
@@ -1725,9 +1726,16 @@
       }
     }
 
+    function normalizeGasUrl(raw) {
+      let u = String(raw || '').trim();
+      // Normalize multi-account URLs like /macros/u/1/s/.../exec -> /macros/s/.../exec
+      u = u.replace(/\/macros\/u\/\d+\/s\//, '/macros/s/');
+      return u;
+    }
+
     function saveApiConfig(cfg) {
       localStorage.setItem(API_CFG_KEY, JSON.stringify({
-        url: String(cfg.url || '').trim(),
+        url: normalizeGasUrl(cfg.url),
         token: String(cfg.token || '').trim(),
       }));
     }
@@ -1883,39 +1891,64 @@
     }
 
     // ---------- Data Layer (Apps Script Native / Remote GAS JSON API / Local Fallback) ----------
+    async function parseGasJsonResponse(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        const trimmed = text.trim().toLowerCase();
+        if (trimmed.startsWith('<!doctype') || trimmed.startsWith('<html')) {
+          throw new Error('回傳的是網頁而非 JSON。\n請確認：\n1. 已在 Apps Script 貼上新版 Code.gs\n2. 已透過「部署 → 管理部署作業 → 編輯 → 版本選【新版本】」重新部署\n3. 網址結尾為 /exec（而非 /dev）');
+        }
+        throw new Error('伺服器回傳無法解析的資料（HTTP ' + res.status + '）');
+      }
+    }
+
     async function callRemoteApi(fnName, args = []) {
       const cfg = getApiConfig();
-      if (!cfg.url) throw new Error('尚未設定 Apps Script 網址');
+      const baseUrl = normalizeGasUrl(cfg.url);
+      if (!baseUrl) throw new Error('尚未設定 Apps Script 網址');
+      if (baseUrl.endsWith('/dev')) {
+        throw new Error('目前貼的是 /dev 測試網址，請改用「部署」產生的正式 /exec 網址。');
+      }
 
-      if (fnName === 'getDashboardData') {
-        const sep = cfg.url.includes('?') ? '&' : '?';
-        const url = cfg.url + sep + 'api=1' + (cfg.token ? '&token=' + encodeURIComponent(cfg.token) : '');
-        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-        const json = await res.json();
-        if (!json || !json.ok) throw new Error((json && json.error) || 'API 回傳格式錯誤');
+      try {
+        if (fnName === 'getDashboardData') {
+          const sep = baseUrl.includes('?') ? '&' : '?';
+          const url = baseUrl + sep + 'api=1' + (cfg.token ? '&token=' + encodeURIComponent(cfg.token) : '');
+          const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+          const json = await parseGasJsonResponse(res);
+          if (!json || !json.ok) throw new Error((json && json.error) || 'API 回傳格式錯誤');
+          localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(json.data));
+          return json.data;
+        }
+
+        const body = { action: fnName, token: cfg.token || '' };
+        if (fnName === 'deleteFuelRecord' || fnName === 'deleteMaintenanceRecord') {
+          body.vehicle = args[0];
+          body.rowIndex = args[1];
+        } else {
+          body.payload = args[0];
+        }
+
+        // Use text/plain to avoid CORS preflight OPTIONS on Google Apps Script
+        const res = await fetch(baseUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body),
+          redirect: 'follow',
+        });
+        const json = await parseGasJsonResponse(res);
+        if (!json || !json.ok) throw new Error((json && json.error) || '寫入試算表失敗');
         localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(json.data));
         return json.data;
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        if (msg === 'Failed to fetch' || msg.includes('NetworkError') || msg.includes('Load failed')) {
+          throw new Error('無法跨網域連線（CORS 或權限阻擋）。\n請確認 Apps Script 部署設定：\n1.「執行身分」為【我】\n2.「誰可以存取」為【任何人】（不可選「僅限我自己」）\n3. 網址為 https://script.google.com/macros/s/.../exec');
+        }
+        throw err;
       }
-
-      const body = { action: fnName, token: cfg.token || '' };
-      if (fnName === 'deleteFuelRecord' || fnName === 'deleteMaintenanceRecord') {
-        body.vehicle = args[0];
-        body.rowIndex = args[1];
-      } else {
-        body.payload = args[0];
-      }
-
-      // Use text/plain to avoid CORS preflight OPTIONS on Google Apps Script
-      const res = await fetch(cfg.url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body),
-        redirect: 'follow',
-      });
-      const json = await res.json();
-      if (!json || !json.ok) throw new Error((json && json.error) || '寫入試算表失敗');
-      localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(json.data));
-      return json.data;
     }
 
     function runBackend(fnName, args = []) {
@@ -2085,6 +2118,8 @@
       const cfg = getApiConfig();
       document.getElementById('apiUrlInput').value = cfg.url || '';
       document.getElementById('apiTokenInput').value = cfg.token || '';
+      const errBox = document.getElementById('settingsErrorBox');
+      if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
       document.getElementById('settingsDrawer').classList.add('open');
     }
 
@@ -2800,12 +2835,15 @@
       });
       document.getElementById('settingsForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const url = document.getElementById('apiUrlInput').value.trim();
+        const url = normalizeGasUrl(document.getElementById('apiUrlInput').value);
         const token = document.getElementById('apiTokenInput').value.trim();
+        const errBox = document.getElementById('settingsErrorBox');
+        if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
         if (!url) {
           showToast('請輸入 Apps Script 網頁應用程式網址', true);
           return;
         }
+        document.getElementById('apiUrlInput').value = url;
         const btn = document.getElementById('saveApiBtn');
         btn.disabled = true;
         btn.textContent = '連線測試中...';
@@ -2821,7 +2859,11 @@
         } catch (err) {
           saveApiConfig(prev);
           updateSyncBadge();
-          showToast('連線失敗：' + err.message, true);
+          if (errBox) {
+            errBox.textContent = '連線失敗：' + err.message;
+            errBox.classList.remove('hidden');
+          }
+          showToast('連線失敗，請查看表單內的詳細原因', true);
         } finally {
           btn.disabled = false;
           btn.textContent = '連線並同步';
